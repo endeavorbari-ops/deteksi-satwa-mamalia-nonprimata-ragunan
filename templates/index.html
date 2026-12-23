@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Identifikasi Satwa - Taman Margasatwa Ragunan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Latar luar abu-abu lembut seragam dengan hasil.html & ensiklopedia.html */
+        body { 
+            background-color: #e5e7eb; 
+            color: #333333; 
+            font-family: 'Roboto', sans-serif; 
+        }
+        @keyframes spin-slow { 100% { transform: rotate(360deg); } }
+        .animate-spin-slow { animation: spin-slow 2s linear infinite; }
+        
+        /* Tema Warna Resmi Ragunan */
+        .bg-ragunan { background-color: rgb(104, 182, 0); }
+        .text-ragunan { color: rgb(104, 182, 0); }
+        .border-ragunan { border-color: rgb(104, 182, 0); }
+        .hover-bg-ragunan:hover { background-color: rgb(85, 150, 0); }
+
+        /* Kanvas Papan Fisik: Putih Gading Lembut Hangat */
+        .papan-bg {
+            background: linear-gradient(160deg, #fcfbf9 0%, #f8f6f1 52%, #f3efe8 100%);
+            border-color: #e2ddd4;
+        }
+        .papan-texture {
+            background-image: url('https://www.transparenttextures.com/patterns/dust.png');
+        }
+
+        /* Motion cahaya lembut bergerak pelan di dalam kanvas */
+        @keyframes innerGlowOne {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(22px, -16px) scale(1.08); }
+        }
+        @keyframes innerGlowTwo {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-20px, 18px) scale(1.06); }
+        }
+        .inner-blob-1 { animation: innerGlowOne 12s ease-in-out infinite; }
+        .inner-blob-2 { animation: innerGlowTwo 15s ease-in-out infinite; }
+
+        /* Motion masuk bertahap & modal */
+        @keyframes fadeUpIn {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .motion-item {
+            opacity: 0;
+            animation: fadeUpIn 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .modal-pop {
+            animation: modalPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.12s; }
+        .delay-3 { animation-delay: 0.20s; }
+        .delay-4 { animation-delay: 0.28s; }
+        .delay-5 { animation-delay: 0.36s; }
+
+        /* Hover halus pada kartu di dalam kanvas */
+        .motion-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.28s ease,
+                        border-color 0.28s ease;
+        }
+        .motion-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -8px rgba(35, 58, 119, 0.14);
+            border-color: rgba(104, 182, 0, 0.45);
+        }
+
+        /* Animasi Garis Scanner */
+        @keyframes scan {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(12rem); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Custom Slider (Input Range) untuk Zoom */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none; 
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: rgb(104, 182, 0);
+            border: 2px solid #ffffff;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+            cursor: pointer;
+            margin-top: -7px;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        input[type=range]:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        
+        /* Mencegah highlight biru saat dropdown di-klik di HP */
+        details summary { -webkit-tap-highlight-color: transparent; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .inner-blob-1, .inner-blob-2, .motion-item, .modal-pop {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen relative flex flex-col items-center pb-10">
+
+    <!-- ========================================== -->
+    <!-- FITUR: POP-UP PERINGATAN (ALERT MODAL)     -->
+    <!-- ========================================== -->
+    <div id="rulesModal" style="display: flex;" class="fixed inset-0 bg-black/70 z-[100] items-center justify-center p-4 backdrop-blur-sm">
+        <div class="modal-pop bg-[#fcfbf9] border border-[#e2ddd4] rounded-2xl w-full max-w-md overflow-hidden shadow-2xl">
+            <div class="bg-red-500 p-4 text-center">
+                <h2 class="text-lg font-bold text-white">Perhatian Sebelum Memotret!</h2>
+            </div>
+            <div class="p-5">
+                <p class="text-sm text-gray-600 mb-4 text-center leading-relaxed">Demi keselamatan Anda dan kesejahteraan satwa, mohon patuhi aturan berikut:</p>
+                <ul class="text-sm text-gray-700 space-y-3 mb-6">
+                    <li><strong>1. Jaga Jarak Aman:</strong> Dilarang memasukkan tangan atau HP melewati pagar kandang.</li>
+                    <li><strong>2. Jangan Ganggu Satwa:</strong> Dilarang mengusik atau membangunkan satwa yang tidur.</li>
+                    <li><strong>3. Matikan Flash:</strong> Jangan gunakan lampu kilat agar satwa tidak stres.</li>
+                    <li><strong>4. Dilarang Memberi Makan:</strong> Jangan memberikan makanan atau minuman dari luar.</li>
+                </ul>
+                <button type="button" onclick="document.getElementById('rulesModal').style.display='none'" class="w-full bg-red-500 hover:bg-red-600 active:scale-[0.98] text-white font-bold py-3 px-4 rounded-xl transition-all shadow-sm">
+                    Saya Mengerti & Setuju
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVBAR RESMI RAGUNAN -->
+    <div class="w-full bg-ragunan fixed top-0 left-0 z-50 shadow-md">
+        <div class="max-w-md mx-auto px-4 py-3 flex justify-between items-center gap-4">
+            <img src="{{ url_for('static', filename='logo_ragunanputih.png') }}" alt="Logo Ragunan" class="h-8 object-contain shrink-0 hover:scale-105 transition-transform duration-200">
+            <div class="text-white text-xs font-bold text-right leading-tight bg-black/10 px-2.5 py-1.5 rounded">
+                Identifikasi satwa mamalia non primata 
+            </div>
+        </div>
+    </div>
+
+    <!-- Spacer untuk Navbar Fixed -->
+    <div class="h-16 w-full"></div>
+
+    <!-- FORM KAMERA TERSEMBUNYI -->
+    <form id="form-kamera-tersembunyi" action="/deteksi" method="POST" enctype="multipart/form-data" class="hidden">
+        <input type="file" id="input-file-kamera" name="file_gambar" accept="image/*" capture="environment">
+    </form>
+
+    <!-- KONTEN UTAMA DENGAN KANVAS PAPAN -->
+    <div class="w-full px-4 pt-5 z-10 flex justify-center">
+        <div class="papan-bg motion-item delay-1 max-w-md w-full rounded-2xl border shadow-xl overflow-hidden p-4 sm:p-5 relative">
+
+            <!-- Tekstur & Efek Motion Cahaya Tipis di Dalam Kanvas -->
+            <div class="papan-texture pointer-events-none absolute inset-0 opacity-65 z-0"></div>
+            <div class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+                <div class="inner-blob-1 absolute -top-14 -left-14 w-60 h-60 rounded-full bg-[#eae4d8]/50 blur-3xl"></div>
+                <div class="inner-blob-2 absolute top-1/3 -right-14 w-64 h-64 rounded-full bg-[#dce7d3]/40 blur-3xl"></div>
+                <div class="inner-blob-1 absolute -bottom-14 left-1/4 w-60 h-60 rounded-full bg-[#ede7dc]/55 blur-3xl"></div>
+            </div>
+
+            <!-- ISI KONTEN DI DALAM KANVAS -->
+            <div class="relative z-10 flex flex-col gap-4">
+
+                <!-- BAGIAN 1: KOTAK KAMERA -->
+                <div class="motion-item delay-2 motion-card bg-white/95 rounded-xl shadow-sm border border-[#e5e0d7] overflow-hidden">
+                    <div class="p-3 bg-[#faf8f4] border-b border-[#ebe6dd] flex justify-between items-center">
+                        <h2 class="text-sm font-bold text-gray-700"><i class="fa-solid fa-video text-ragunan mr-1"></i> Kamera Pemantau</h2>
+                        <span id="badge-status-kamera" class="text-[10px] font-bold bg-red-100 text-red-600 px-2 py-0.5 rounded-full animate-pulse">LIVE</span>
+                    </div>
+                    
+                    <div class="p-4 flex flex-col gap-3">
+                        <div class="w-full aspect-[4/3] bg-black rounded-lg overflow-hidden relative shadow-inner flex items-center justify-center">
+                            <video id="kamera-webcam" class="w-full h-full object-cover transition-transform duration-150 origin-center" autoplay playsinline muted></video>
+                            
+                            <!-- Info jika pratinjau kamera diblokir browser (HTTP non-localhost) -->
+                            <div id="kamera-info-fallback" class="hidden absolute inset-0 bg-neutral-900/95 text-center px-5 flex flex-col items-center justify-center z-10">
+                                <i class="fa-solid fa-camera text-3xl text-ragunan mb-2"></i>
+                                <p class="text-white text-xs font-bold mb-1">Kamera Langsung Butuh HTTPS</p>
+                                <p id="kamera-pesan-detail" class="text-gray-300 text-[11px] leading-relaxed">
+                                    Akses melalui link <b>HTTPS</b> agar kamera langsung & fitur zoom aktif, atau klik <b>Identifikasi Spesies</b> untuk memotret lewat kamera bawaan HP.
+                                </p>
+                            </div>
+
+                            <!-- Kotak Bidikan -->
+                            <div class="absolute inset-4 pointer-events-none z-20">
+                                <div class="absolute top-0 left-0 w-6 h-6 border-t-2 border-l-2 border-white/70"></div>
+                                <div class="absolute top-0 right-0 w-6 h-6 border-t-2 border-r-2 border-white/70"></div>
+                                <div class="absolute bottom-0 left-0 w-6 h-6 border-b-2 border-l-2 border-white/70"></div>
+                                <div class="absolute bottom-0 right-0 w-6 h-6 border-b-2 border-r-2 border-white/70"></div>
+                            </div>
+                        </div>
+
+                        <!-- FITUR ZOOM: SELALU TAMPIL DI BAWAH KAMERA & DI ATAS IDENTIFIKASI SPESIES -->
+                        <div class="flex items-center gap-3 bg-[#faf8f4] px-3 py-2.5 rounded-lg border border-[#e5e0d7]" id="zoom-container">
+                            <button type="button" id="btn-zoom-out" class="text-gray-500 hover:text-ragunan active:scale-90 transition p-0.5" title="Perkecil">
+                                <i class="fa-solid fa-magnifying-glass-minus text-xs"></i>
+                            </button>
+                            <input type="range" id="zoom-slider" min="1" max="3" step="0.1" value="1" class="flex-grow">
+                            <button type="button" id="btn-zoom-in" class="text-ragunan hover:opacity-80 active:scale-90 transition p-0.5" title="Perbesar">
+                                <i class="fa-solid fa-magnifying-glass-plus text-xs"></i>
+                            </button>
+                            <span id="zoom-value" class="text-[11px] font-bold text-gray-700 w-9 text-right shrink-0">1.0x</span>
+                        </div>
+
+                        <button type="button" id="tombol-jepret" class="w-full bg-ragunan hover-bg-ragunan active:scale-[0.98] transition-all text-white font-bold py-3 rounded-lg flex items-center justify-center gap-2 text-sm shadow-md">
+                            <i class="fa-solid fa-camera"></i> Identifikasi Spesies
+                        </button>
+                    </div>
+                </div>
+
+                <!-- BAGIAN 2: PILIH DARI GALERI -->
+                <form id="form-galeri-tersembunyi" action="/deteksi" method="POST" enctype="multipart/form-data" class="motion-item delay-3">
+                    <label for="galeri-input" class="motion-card bg-white/95 hover:bg-white border border-[#e5e0d7] transition-colors rounded-xl p-4 flex items-center gap-4 cursor-pointer w-full group shadow-sm select-none">
+                        <div class="w-12 h-12 bg-ragunan text-white rounded-lg flex-shrink-0 flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                            <i class="fa-regular fa-image text-2xl"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            <h3 class="font-bold text-gray-800 text-[15px]">Pilih dari Galeri</h3>
+                            <p class="text-gray-500 text-[11px] leading-tight mt-0.5">Unggah gambar satwa mamalia non primata dari perangkat, format jpg, jpeg, png</p>
+                        </div>
+                    </label>
+                    <input type="file" id="galeri-input" name="file_gambar_galeri" accept=".jpg,.jpeg,.png,image/*" class="hidden">
+                </form>
+
+                <!-- ========================================== -->
+                <!-- FITUR: KOTAK EDUKASI MAMALIA (REVISI TEKS) -->
+                <!-- ========================================== -->
+                <details class="motion-item delay-4 motion-card group bg-white/95 rounded-xl shadow-sm border border-[#e5e0d7] overflow-hidden">
+                    <summary class="p-4 flex items-center justify-between cursor-pointer list-none hover:bg-[#faf8f4] transition-colors">
+                        <div class="flex items-center gap-4">
+                            <div class="bg-green-100 w-12 h-12 rounded-lg text-ragunan flex-shrink-0 flex items-center justify-center">
+                                <i class="fa-solid fa-book-open text-xl"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <h3 class="font-bold text-gray-800 text-[15px]">Apa itu Mamalia Non Primata?</h3>
+                                <p class="text-gray-500 text-[11px] leading-tight mt-0.5">Kenali ciri-ciri, habitat, dan faktanya</p>
+                            </div>
+                        </div>
+                        <span class="text-gray-400 group-open:rotate-180 transition-transform">
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </span>
+                    </summary>
+                    
+                    <div class="p-5 border-t border-[#ebe6dd] text-sm text-gray-600 bg-[#faf8f4]">
+                        <p class="mb-3"><strong>Hewan mamalia non-primata</strong> adalah seluruh kelompok hewan menyusui (Mammalia) yang tidak termasuk dalam ordo Primata (seperti kera, monyet, simpanse, dan manusia). Karakteristik utamanya meliputi:</p>
+                        <ul class="list-disc pl-5 space-y-2 mb-4">
+                            <li><strong>Memiliki Kelenjar Susu:</strong> Betina menyusui anaknya.</li>
+                            <li><strong>Homoioterm (Berdarah Panas):</strong> Mampu menghasilkan panas dari dalam tubuhnya sendiri untuk menjaga suhu tubuh tetap stabil, sehingga tidak terpengaruh secara drastis oleh suhu lingkungan sekitarnya.</li>
+                            <li><strong>Bernapas dengan Paru-paru:</strong> Menggunakan paru-paru sebagai organ pernapasan utama.</li>
+                            <li><strong>Melahirkan Anak (Vivipar):</strong> Sebagian besar berkembang biak dengan cara melahirkan (kecuali kelompok monotremata seperti platipus yang bertelur).</li>
+                        </ul>
+                        <p class="text-xs bg-green-50 text-ragunan p-2.5 rounded border border-green-200 font-medium">
+                            <strong>Contoh Spesies:</strong> Gajah Sumatera, Harimau Benggala, Kapibara, Rusa Tutul, Binturong, dsb.
+                        </p>
+                    </div>
+                </details>
+
+                <!-- BAGIAN 3: DESKRIPSI SISTEM -->
+                <div class="motion-item delay-5 motion-card bg-white/95 rounded-xl shadow-sm border border-[#e5e0d7] p-5">
+                    <h3 class="font-bold text-ragunan text-[15px] mb-3">Deskripsi Sistem</h3>
+                    <p class="text-sm font-bold text-gray-800 mb-2">Langkah-Langkah Identifikasi:</p>
+                    
+                    <ol class="list-decimal pl-4 space-y-2 text-sm text-gray-600">
+                        <li><strong class="text-gray-700 font-semibold">Siapkan Objek:</strong> Pastikan satwa berada di area pantau kamera atau siapkan file gambarnya.</li>
+                        <li><strong class="text-gray-700 font-semibold">Pemindaian:</strong> Tekan tombol 'Identifikasi Spesies' atau unggah gambar dari memori.</li>
+                        <li><strong class="text-gray-700 font-semibold">Hasil Analisis:</strong> Sistem AI akan memproses visual dan mencocokkan dengan basis data Ragunan.</li>
+                    </ol>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- CANVAS TERSEMBUNYI -->
+    <canvas id="canvas-hasil" style="display:none;"></canvas>
+
+    <!-- LAYAR LOADING AI -->
+    <div id="scanning-screen" class="fixed inset-0 bg-[#f8f6f1]/95 backdrop-blur-sm z-[60] hidden flex-col items-center justify-center px-6">
+        
+        <div class="relative w-48 h-48 bg-white rounded-2xl overflow-hidden mb-6 shadow-lg border-2 border-ragunan/40">
+            <img id="preview-img" class="w-full h-full object-cover" src="" alt="Preview">
+            <div class="absolute inset-0 bg-ragunan/10 animate-pulse"></div>
+            <div class="absolute top-0 left-0 right-0 h-1 bg-ragunan shadow-[0_0_10px_2px_rgba(104,182,0,0.8)] animate-[scan_2s_ease-in-out_infinite]"></div>
+        </div>
+        
+        <h2 class="text-2xl font-bold mb-1 text-gray-800 text-center">Memindai Satwa</h2>
+        <p class="text-gray-500 mb-8 text-sm text-center max-w-xs">mohon tunggu sedang mengekstraksi fitur visual...</p>
+        
+        <div class="bg-white/95 border border-[#e2ddd4] shadow-sm p-4 rounded-xl flex flex-col gap-3 w-full max-w-xs">
+            <div id="step-1" class="flex items-center gap-3 text-gray-400 transition-all duration-500">
+                <i class="fas fa-circle-notch animate-spin-slow text-ragunan step-icon"></i>
+                <span class="font-medium text-sm">Menganalisis matriks piksel</span>
+            </div>
+            <div id="step-2" class="flex items-center gap-3 text-gray-400 transition-all duration-500">
+                <i class="fas fa-circle-notch animate-spin-slow text-ragunan step-icon"></i>
+                <span class="font-medium text-sm">Mendeteksi Satwa</span>
+            </div>
+            <div id="step-3" class="flex items-center gap-3 text-gray-400 transition-all duration-500">
+                <i class="fas fa-circle-notch animate-spin-slow text-ragunan step-icon"></i>
+                <span class="font-medium text-sm">Mencari informasi Satwa</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('kamera-webcam');
+        const canvas = document.getElementById('canvas-hasil');
+        const btnJepret = document.getElementById('tombol-jepret');
+        const galeriInput = document.getElementById('galeri-input');
+        const scanningScreen = document.getElementById('scanning-screen');
+        const previewImg = document.getElementById('preview-img');
+        const kameraInfoFallback = document.getElementById('kamera-info-fallback');
+        const kameraPesanDetail = document.getElementById('kamera-pesan-detail');
+        const badgeStatusKamera = document.getElementById('badge-status-kamera');
+        
+        const zoomSlider = document.getElementById('zoom-slider');
+        const zoomValue = document.getElementById('zoom-value');
+        const btnZoomIn = document.getElementById('btn-zoom-in');
+        const btnZoomOut = document.getElementById('btn-zoom-out');
+
+        const formTersembunyi = document.getElementById('form-kamera-tersembunyi');
+        const inputFileKamera = document.getElementById('input-file-kamera');
+        const formGaleriTersembunyi = document.getElementById('form-galeri-tersembunyi');
+
+        let videoTrack = null;
+        let kameraLiveAktif = false;
+        let supportsHardwareZoom = false;
+        let currentZoom = 1.0;
+
+        function applyZoom(val) {
+            const min = parseFloat(zoomSlider.min) || 1;
+            const max = parseFloat(zoomSlider.max) || 3;
+            currentZoom = Math.min(max, Math.max(min, parseFloat(val)));
+            zoomSlider.value = currentZoom;
+            zoomValue.textContent = currentZoom.toFixed(1) + 'x';
+
+            if (supportsHardwareZoom && videoTrack) {
+                videoTrack.applyConstraints({
+                    advanced: [{ zoom: currentZoom }]
+                }).catch(() => {});
+            } else if (kameraLiveAktif) {
+                // Digital zoom halus jika hardware zoom tidak tersedia
+                video.style.transform = `scale(${currentZoom})`;
+            }
+        }
+
+        zoomSlider.addEventListener('input', () => applyZoom(zoomSlider.value));
+        btnZoomIn.addEventListener('click', () => applyZoom(currentZoom + 0.2));
+        btnZoomOut.addEventListener('click', () => applyZoom(currentZoom - 0.2));
+
+        function startScanningAndSubmit(formElement) {
+            scanningScreen.classList.remove('hidden');
+            scanningScreen.classList.add('flex');
+
+            const checkIconHTML = '<i class="fas fa-check-circle text-ragunan"></i>';
+            
+            setTimeout(() => {
+                const s1 = document.getElementById('step-1');
+                s1.classList.remove('text-gray-400');
+                s1.classList.add('text-gray-800');
+                const icon1 = s1.querySelector('.step-icon');
+                if (icon1) icon1.outerHTML = checkIconHTML;
+            }, 700);
+
+            setTimeout(() => {
+                const s2 = document.getElementById('step-2');
+                s2.classList.remove('text-gray-400');
+                s2.classList.add('text-gray-800');
+                const icon2 = s2.querySelector('.step-icon');
+                if (icon2) icon2.outerHTML = checkIconHTML;
+            }, 1500);
+
+            setTimeout(() => {
+                const s3 = document.getElementById('step-3');
+                s3.classList.remove('text-gray-400');
+                s3.classList.add('text-gray-800');
+                const icon3 = s3.querySelector('.step-icon');
+                if (icon3) icon3.outerHTML = checkIconHTML;
+                
+                formElement.submit(); 
+            }, 2200);
+        }
+
+        // 1. EVENT GALERI
+        galeriInput.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImg.src = event.target.result;
+                    startScanningAndSubmit(formGaleriTersembunyi);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 2. EVENT KAMERA BAWAAN HP (MODE FOTO)
+        inputFileKamera.addEventListener('change', function(e) {
+            if (e.target.files && e.target.files[0]) {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    previewImg.src = event.target.result;
+                    startScanningAndSubmit(formTersembunyi);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // 3. TOMBOL IDENTIFIKASI SPESIES
+        btnJepret.addEventListener('click', function() {
+            if (kameraLiveAktif && video.videoWidth > 0 && video.videoHeight > 0) {
+                const vw = video.videoWidth;
+                const vh = video.videoHeight;
+                canvas.width = vw;
+                canvas.height = vh;
+                const ctx = canvas.getContext('2d');
+
+                // Jika menggunakan digital zoom, potong area tengah sesuai skala zoom
+                if (!supportsHardwareZoom && currentZoom > 1.0) {
+                    const sw = vw / currentZoom;
+                    const sh = vh / currentZoom;
+                    const sx = (vw - sw) / 2;
+                    const sy = (vh - sh) / 2;
+                    ctx.drawImage(video, sx, sy, sw, sh, 0, 0, vw, vh);
+                } else {
+                    ctx.drawImage(video, 0, 0, vw, vh);
+                }
+                
+                previewImg.src = canvas.toDataURL('image/jpeg');
+
+                canvas.toBlob(function(blob) {
+                    const file = new File([blob], "tangkapan.jpg", { type: "image/jpeg" });
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    inputFileKamera.files = dt.files;
+                    startScanningAndSubmit(formTersembunyi);
+                }, 'image/jpeg', 0.92);
+            } else {
+                // Buka kamera bawaan HP (di dalamnya sudah tersedia pinch-to-zoom asli HP)
+                inputFileKamera.click();
+            }
+        });
+
+        // 4. INISIALISASI KAMERA LIVE
+        function aktifkanFallbackKamera(pesan) {
+            kameraLiveAktif = false;
+            kameraInfoFallback.classList.remove('hidden');
+            if (pesan) kameraPesanDetail.innerHTML = pesan;
+            badgeStatusKamera.textContent = 'MODE FOTO';
+            badgeStatusKamera.className = 'text-[10px] font-bold bg-green-100 text-ragunan px-2 py-0.5 rounded-full';
+            zoomSlider.disabled = true;
+            btnZoomIn.disabled = true;
+            btnZoomOut.disabled = true;
+        }
+
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } })
+                .then(function(stream) { 
+                    video.srcObject = stream;
+                    kameraLiveAktif = true;
+                    
+                    videoTrack = stream.getVideoTracks()[0];
+                    if (videoTrack && typeof videoTrack.getCapabilities === 'function') {
+                        const capabilities = videoTrack.getCapabilities();
+                        if (capabilities && capabilities.zoom) {
+                            supportsHardwareZoom = true;
+                            zoomSlider.min = capabilities.zoom.min;
+                            zoomSlider.max = capabilities.zoom.max;
+                            zoomSlider.step = capabilities.zoom.step || 0.1;
+                            zoomSlider.value = capabilities.zoom.min;
+                            currentZoom = capabilities.zoom.min;
+                            zoomValue.textContent = currentZoom.toFixed(1) + 'x';
+                        }
+                    }
+                })
+                .catch(function(err) {
+                    console.warn("Kamera live tidak aktif:", err);
+                    aktifkanFallbackKamera("Izin kamera live belum aktif. Klik <b>Identifikasi Spesies</b> untuk memotret lewat kamera bawaan HP (zoom langsung di kamera HP).");
+                });
+        } else {
+            aktifkanFallbackKamera("Browser memblokir kamera live pada alamat <b>HTTP</b>. Gunakan link <b>HTTPS</b> agar pratinjau & zoom web aktif, atau klik <b>Identifikasi Spesies</b> untuk memakai kamera HP.");
+        }
+    </script>
+</body>
+</html>

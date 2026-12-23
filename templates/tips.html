@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tips Identifikasi - Taman Margasatwa Ragunan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            background-color: #F4F6F8; 
+            color: #333333; 
+            font-family: 'Roboto', sans-serif; 
+        }
+        .bg-ragunan { background-color: rgb(104, 182, 0); }
+        .text-ragunan { color: rgb(104, 182, 0); }
+        .hover-bg-ragunan:hover { background-color: rgb(85, 150, 0); }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+    <!-- NAVBAR RESMI RAGUNAN -->
+    <div class="w-full bg-ragunan fixed top-0 left-0 z-50 shadow-md">
+        <div class="max-w-2xl mx-auto px-4 py-3 flex justify-center items-center">
+            <!-- Menampilkan Logo Putih -->
+            <img src="{{ url_for('static', filename='logo_ragunanputih.png') }}" alt="Logo Ragunan" class="h-10 object-contain">
+        </div>
+    </div>
+
+    <!-- Kontainer Utama -->
+    <div class="max-w-2xl mx-auto w-full px-6 pt-24 pb-12 text-center flex flex-col items-center">
+        
+        <!-- Header Error -->
+        <div class="mb-4 relative inline-block mx-auto">
+            <i class="fas fa-expand text-4xl text-gray-400"></i> 
+            <i class="fas fa-exclamation-triangle text-xl text-yellow-500 absolute -bottom-1 -right-2"></i>
+        </div>
+        <div class="mb-6">
+            <h1 class="text-2xl font-extrabold mb-1 text-gray-800">Kami tidak dapat mengenali satwa</h1>
+            <p class="text-gray-500 text-sm font-medium">Gunakan panduan di bawah ini untuk hasil identifikasi yang lebih baik</p>
+        </div>
+
+        <hr class="border-gray-300 mb-6 w-full">
+
+        <div class="w-full">
+            <h2 class="text-lg font-bold mb-1 text-gray-800">Panduan Pengambilan Foto</h2>
+            <p class="text-gray-500 text-sm mb-8 px-4">Pastikan satwa berada di tengah bingkai dan tertangkap kamera dengan jelas tanpa halangan.</p>
+
+            <!-- CONTOH BENAR (2 Foto) -->
+            <div class="flex justify-center gap-8 md:gap-12 mb-10">
+                <!-- Seluruh Badan -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-28 h-28 md:w-32 md:h-32 mb-3">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-4 border-ragunan shadow-md">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=400&q=80" alt="Seluruh Badan" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute top-0 right-0 w-8 h-8 bg-ragunan rounded-full flex items-center justify-center border-4 border-[#F4F6F8]">
+                            <i class="fas fa-check text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-700 text-xs md:text-sm font-bold">Foto Seluruh Badan</span>
+                </div>
+
+                <!-- Muka Hewan -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-28 h-28 md:w-32 md:h-32 mb-3">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-4 border-ragunan shadow-md">
+                            <img src="https://www.image2url.com/r2/default/images/1792395092440-9700c0f9-cb70-4737-9799-805b45339893.avif" alt="Muka Hewan" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute top-0 right-0 w-8 h-8 bg-ragunan rounded-full flex items-center justify-center border-4 border-[#F4F6F8]">
+                            <i class="fas fa-check text-white text-sm"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-700 text-xs md:text-sm font-bold">Foto wajah Hewan</span>
+                </div>
+            </div>
+
+            <!-- CONTOH SALAH (6 Foto) -->
+            <div class="grid grid-cols-3 md:grid-cols-6 gap-x-3 gap-y-5 justify-items-center mb-10">
+                <!-- Terlalu Dekat -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80">
+                            <img src="https://www.image2url.com/r2/default/files/1792395419718-9e9f2efc-eefc-461e-a52e-42b587b06539.png" alt="Terlalu Dekat" class="w-full h-full object-cover grayscale">
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold">Terlalu Dekat</span>
+                </div>
+
+                <!-- Terlalu Jauh -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80">
+                            <img src="https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=200&q=80" alt="Terlalu Jauh" class="w-full h-full object-cover grayscale">
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold">Terlalu Jauh</span>
+                </div>
+
+                <!-- Buram -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=200&q=80" alt="Buram" class="w-full h-full object-cover blur-[2px] grayscale">
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold">Buram</span>
+                </div>
+
+                <!-- Terlalu Terang -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=200&q=80" alt="Terlalu Terang" class="w-full h-full object-cover brightness-[2.0] grayscale">
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold">Terlalu Terang</span>
+                </div>
+
+                <!-- Terlalu Gelap -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=200&q=80" alt="Terlalu Gelap" class="w-full h-full object-cover brightness-[0.3] grayscale">
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold">Terlalu Gelap</span>
+                </div>
+
+                <!-- Terhalang Objek (Pagar, Bayangan, dll) -->
+                <div class="flex flex-col items-center">
+                    <div class="relative w-16 h-16 md:w-20 md:h-20 mb-2">
+                        <div class="w-full h-full rounded-full bg-gray-200 overflow-hidden border-2 border-gray-400 opacity-80 relative">
+                            <img src="https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?auto=format&fit=crop&w=200&q=80" alt="Terhalang Objek" class="w-full h-full object-cover grayscale">
+                            <!-- Efek visual pagar & bayangan -->
+                            <div class="absolute inset-0 pointer-events-none" style="background: repeating-linear-gradient(90deg, rgba(17,24,39,0.78) 0px, rgba(17,24,39,0.78) 4px, transparent 4px, transparent 15px), linear-gradient(135deg, rgba(0,0,0,0.55) 0%, transparent 55%);"></div>
+                        </div>
+                        <div class="absolute top-0 right-0 w-6 h-6 bg-red-600 rounded-full flex items-center justify-center border-2 border-[#F4F6F8]">
+                            <i class="fas fa-times text-white text-[10px]"></i>
+                        </div>
+                    </div>
+                    <span class="text-gray-600 text-[11px] font-bold leading-tight">Terhalang Objek</span>
+                    <span class="text-gray-500 text-[10px] leading-tight mt-0.5">(Pagar, Bayangan, dll)</span>
+                </div>
+            </div>
+
+            <!-- Tombol Ulangi -->
+            <div class="w-full max-w-sm mx-auto">
+                <a href="/" class="block w-full bg-ragunan hover-bg-ragunan text-white font-bold py-4 rounded-xl text-sm transition-colors shadow-md active:scale-95">
+                    Coba Identifikasi Lagi
+                </a>
+            </div>
+
+        </div>
+    </div>
+</body>
+</html>

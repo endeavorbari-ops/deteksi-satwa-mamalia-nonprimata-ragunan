@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hasil Identifikasi - Taman Margasatwa Ragunan</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Font Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* Latar luar abu-abu lembut */
+        body {
+            background-color: #e5e7eb;
+            color: #333333;
+            font-family: 'Roboto', sans-serif;
+        }
+        .bg-ragunan-green { background-color: #8bc53f; }
+        .text-ragunan-blue { color: #233a77; }
+        
+        /* Efek Teks Outline Menyatu dengan Warna Putih Gading Kanvas */
+        .title-outline {
+            color: #233a77;
+            text-shadow: 
+                -2px -2px 0 #f8f6f1, 2px -2px 0 #f8f6f1, 
+                -2px 2px 0 #f8f6f1, 2px 2px 0 #f8f6f1,
+                -3px 0 0 #f8f6f1, 3px 0 0 #f8f6f1,
+                0 -3px 0 #f8f6f1, 0 3px 0 #f8f6f1;
+        }
+        
+        /* Kanvas Papan Fisik: Putih Lembut Hangat (Tidak Terlalu Putih, Tidak Kecokelatan) */
+        .papan-bg {
+            background: linear-gradient(160deg, #fcfbf9 0%, #f8f6f1 52%, #f3efe8 100%);
+            border-color: #e2ddd4;
+        }
+        .papan-texture {
+            background-image: url('https://www.transparenttextures.com/patterns/dust.png');
+        }
+
+        /* Motion cahaya lembut bergerak pelan di dalam papan */
+        @keyframes innerGlowOne {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(24px, -18px) scale(1.08); }
+        }
+        @keyframes innerGlowTwo {
+            0%, 100% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(-22px, 20px) scale(1.06); }
+        }
+        .inner-blob-1 { animation: innerGlowOne 12s ease-in-out infinite; }
+        .inner-blob-2 { animation: innerGlowTwo 15s ease-in-out infinite; }
+
+        /* Motion masuk bertahap (staggered fade-up) */
+        @keyframes fadeUpIn {
+            from {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .motion-item {
+            opacity: 0;
+            animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .delay-1 { animation-delay: 0.05s; }
+        .delay-2 { animation-delay: 0.14s; }
+        .delay-3 { animation-delay: 0.22s; }
+        .delay-4 { animation-delay: 0.30s; }
+        .delay-5 { animation-delay: 0.38s; }
+        .delay-6 { animation-delay: 0.46s; }
+
+        /* Motion hover halus pada kartu informasi */
+        .motion-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+        }
+        .motion-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px -10px rgba(35, 58, 119, 0.14);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .inner-blob-1, .inner-blob-2, .motion-item {
+                animation: none;
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen relative pb-12 items-center px-4 pt-6">
+
+    {% if data %}
+    <!-- KANVAS PAPAN INFORMASI FISIK -->
+    <div class="papan-bg motion-item delay-1 w-full max-w-2xl rounded-xl border shadow-xl overflow-hidden p-6 md:p-10 relative">
+        
+        <!-- Tekstur & Efek Motion Cahaya Tipis di Dalam Papan -->
+        <div class="papan-texture pointer-events-none absolute inset-0 opacity-65 z-0"></div>
+        <div class="pointer-events-none absolute inset-0 overflow-hidden z-0">
+            <div class="inner-blob-1 absolute -top-16 -left-16 w-72 h-72 rounded-full bg-[#eae4d8]/45 blur-3xl"></div>
+            <div class="inner-blob-2 absolute top-1/2 -right-16 w-80 h-80 rounded-full bg-[#dce7d3]/35 blur-3xl"></div>
+            <div class="inner-blob-1 absolute -bottom-16 left-1/4 w-72 h-72 rounded-full bg-[#ede7dc]/50 blur-3xl"></div>
+        </div>
+
+        <!-- ISI KONTEN PAPAN -->
+        <div class="relative z-10">
+            <!-- HEADER PAPAN (Logo & Judul Ditengahkan) -->
+            <div class="motion-item delay-1 flex flex-col items-center text-center gap-4 border-b-2 border-[#e6e1d8] pb-6">
+                
+                <!-- Logo Ragunan -->
+                <div class="w-32 shrink-0 transition-transform duration-300 hover:scale-105">
+                    <img src="{{ url_for('static', filename='logo_ragunanhijaucoklat.png') }}" alt="Logo Ragunan" class="w-full object-contain">
+                </div>
+
+                <!-- Identitas Satwa -->
+                <div class="w-full flex flex-col items-center">
+                    <h1 class="text-4xl md:text-5xl font-black text-gray-800 tracking-tight">{{ data['nama_indonesia'] }}</h1>
+                    <h2 class="text-2xl font-bold text-gray-700 mt-1">{{ data['nama_inggris'] }}</h2>
+                    <h3 class="text-xl italic font-medium text-[#7bb332] mb-4">({{ data['nama_ilmiah'] }})</h3>
+                    
+                    <!-- Tabel Taksonomi -->
+                    <table class="text-sm font-bold text-gray-700 border-separate text-left" style="border-spacing: 0 4px;">
+                        {% set taksonomi = data['klasifikasi_taksonomi'].split(' | ') %}
+                        {% for item in taksonomi %}
+                            {% set parts = item.split(': ') %}
+                            {% if parts|length == 2 and parts[0] != 'Kingdom' and parts[0] != 'Filum' %}
+                            <tr>
+                                <td class="w-24 align-top">{{ parts[0] }}</td>
+                                <td class="align-top">: {{ parts[1] }}</td>
+                            </tr>
+                            {% endif %}
+                        {% endfor %}
+                    </table>
+                </div>
+            </div>
+
+            <!-- KONTEN TENGAH & BAWAH -->
+            <div class="mt-8 flex flex-col md:flex-row gap-8">
+                
+                <!-- Kolom Kiri: Gambar, Kendali Pindai Ulang, Penyebaran, dan Status -->
+                <div class="w-full md:w-5/12 flex flex-col gap-5 motion-item delay-2">
+                    
+                    <!-- Foto Tangkapan Pengunjung (Tanpa Badge Keyakinan AI) & Pindai Ulang -->
+                    <div class="flex flex-col gap-2.5">
+                        <div class="group w-full rounded-2xl overflow-hidden shadow-md bg-white border-4 border-white relative">
+                            <img src="{{ url_for('static', filename=gambar_hasil) }}" class="w-full h-auto object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" alt="Bukti Deteksi">
+                        </div>
+
+                        <!-- Peringatan tambahan khusus zona keyakinan menengah (70% - 84.9%) -->
+                        {% if conf is defined and conf < 85 %}
+                        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-xl px-3 py-2 text-[11px] leading-snug shadow-sm">
+                            <p class="font-bold flex items-center gap-1.5 mb-0.5">
+                                <i class="fa-solid fa-circle-exclamation text-amber-600"></i> Perlu Pengecekan Ulang
+                            </p>
+                            <p class="font-medium text-amber-800">
+                                Satwa mungkin terlalu jauh, sedang tidur, atau terhalang tiang/bayangan. Coba potret ulang dari sudut yang lebih jelas.
+                            </p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Kotak Kendali Pengunjung (Hanya Pindai Ulang) -->
+                        <div class="motion-card bg-white/95 border border-[#e5e0d7] rounded-xl p-2.5 shadow-sm flex flex-col gap-2">
+                            <p class="text-[11px] font-bold text-gray-600 text-center">
+                                <i class="fa-solid fa-circle-question text-ragunan-blue mr-1"></i>Hasil tidak sesuai dengan satwa di depan Anda?
+                            </p>
+                            <a href="/" class="group w-full bg-[#233a77] hover:bg-blue-900 active:scale-95 text-white font-bold py-2 px-3 rounded-lg text-[11px] transition-all text-center flex items-center justify-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-rotate-right text-[10px] transition-transform duration-500 group-hover:rotate-180"></i> Pindai Ulang dari Sudut Lain
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-row md:flex-col gap-6 justify-between motion-item delay-4">
+                        <!-- Penyebaran -->
+                        <div class="flex-1">
+                            <h3 class="text-lg font-extrabold text-ragunan-blue mb-1">Penyebaran</h3>
+                            <p class="text-xs font-bold text-gray-800 leading-tight">{{ data['ringkasan_habitat'] }}</p>
+                            <div class="mt-2 text-[#8bc53f] text-4xl">
+                                <i class="fa-solid fa-earth-americas"></i>
+                            </div>
+                        </div>
+
+                        <!-- STATUS KONSERVASI (Sinkron dengan Kode IUCN & Teks Lama) -->
+                        <div class="flex-1">
+                            <h3 class="text-lg font-extrabold text-ragunan-blue mb-3 leading-tight">Status<br>Konservasi</h3>
+                            
+                            {% set status = data['ringkasan_status'] or '' %}
+                            <div class="flex flex-col gap-1.5 text-[11px] font-black text-gray-800">
+                                
+                                <!-- Punah -->
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-5 bg-[#b30000] shrink-0 shadow-sm"></div>
+                                    <div class="w-3 text-center">{% if '(EX)' in status or '(EW)' in status or status == 'Punah' %}→{% endif %}</div>
+                                    <span>Punah</span>
+                                </div>
+                                
+                                <!-- Kritis -->
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-5 bg-[#e60000] shrink-0 shadow-sm"></div>
+                                    <div class="w-3 text-center">{% if '(CR)' in status or status == 'Kritis' %}→{% endif %}</div>
+                                    <span>Kritis</span>
+                                </div>
+                                
+                                <!-- Terancam -->
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-5 bg-[#ff4d4d] shrink-0 shadow-sm"></div>
+                                    <div class="w-3 text-center">{% if '(EN)' in status or '(VU)' in status or status == 'Terancam' %}→{% endif %}</div>
+                                    <span>Terancam</span>
+                                </div>
+                                
+                                <!-- Dilindungi -->
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-5 bg-[#ffb3b3] shrink-0 shadow-sm"></div>
+                                    <div class="w-3 text-center">{% if '(NT)' in status or status == 'Dilindungi' %}→{% endif %}</div>
+                                    <span>Dilindungi</span>
+                                </div>
+                                
+                                <!-- Tidak Terancam -->
+                                <div class="flex items-center gap-2">
+                                    <div class="w-8 h-5 bg-[#ffe6e6] shrink-0 shadow-sm"></div>
+                                    <div class="w-3 text-center">{% if '(LC)' in status or '(NE)' in status or '(DD)' in status or 'Tidak Terancam' in status or 'Risiko Rendah' in status %}→{% endif %}</div>
+                                    <span>Tidak Terancam</span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Kotak Hijau Informasi -->
+                <div class="w-full md:w-7/12 flex flex-col gap-8 pt-2">
+                    
+                    <!-- Kotak Ciri Umum -->
+                    <div class="motion-item delay-3 motion-card bg-ragunan-green rounded-3xl p-5 text-gray-900 font-bold text-sm leading-relaxed shadow-sm">
+                        {{ data['ringkasan_ciri'] }}
+                    </div>
+
+                    <!-- Kotak Perkembangbiakan -->
+                    <div class="motion-item delay-4 relative mt-2">
+                        <h3 class="title-outline absolute -top-5 left-4 text-2xl font-black tracking-wide z-10">Perkembangbiakan</h3>
+                        <div class="motion-card bg-ragunan-green rounded-3xl px-5 pb-5 pt-7 text-gray-900 font-bold text-sm leading-relaxed shadow-sm">
+                            <p class="line-clamp-4">{{ data['reproduksi_siklus'] }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Kotak Makanan -->
+                    <div class="motion-item delay-5 relative mt-2">
+                        <h3 class="title-outline absolute -top-5 left-4 text-2xl font-black tracking-wide z-10">Makanan</h3>
+                        <div class="motion-card bg-ragunan-green rounded-3xl px-5 pb-5 pt-7 text-gray-900 font-bold text-sm leading-relaxed shadow-sm">
+                            {{ data['ringkasan_makanan'] }}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- TOMBOL AKSI (Di Luar Papan) -->
+    <div class="motion-item delay-6 w-full max-w-2xl mt-6 flex flex-col gap-3">
+        <!-- Ke Ensiklopedia -->
+        <a href="/ensiklopedia/{{ class_name }}" class="w-full bg-[#8bc53f] border-2 border-green-600 hover:bg-green-600 hover:-translate-y-0.5 active:scale-[0.98] transition-all text-white font-black py-4 rounded-xl text-base shadow-lg text-center flex items-center justify-center gap-2">
+            <i class="fa-solid fa-book-open"></i> BACA ENSIKLOPEDIA LENGKAP
+        </a>
+        <!-- Pindai Ulang -->
+        <a href="/" class="w-full bg-white hover:bg-gray-50 text-gray-700 font-bold py-4 rounded-xl text-sm transition-colors shadow text-center hover:-translate-y-0.5 active:scale-95">
+            <i class="fa-solid fa-camera mr-2"></i> Pindai Satwa Lain
+        </a>
+    </div>
+
+    {% else %}
+    <!-- Jika Data Tidak Ditemukan -->
+    <div class="motion-item delay-1 w-full max-w-2xl papan-bg border rounded-xl p-8 text-center text-gray-600 shadow-md">
+        <i class="fas fa-database text-4xl mb-4 text-gray-400"></i>
+        <h2 class="text-xl font-bold text-gray-800 mb-2">Data Belum Tersedia</h2>
+        <p class="text-sm leading-relaxed">Informasi untuk satwa <b>{{ class_name|replace('_', ' ') }}</b> belum dimasukkan ke dalam basis data papan informasi.</p>
+        <a href="/" class="mt-6 inline-block bg-ragunan-green text-white font-bold py-3 px-6 rounded-lg shadow">
+            <i class="fa-solid fa-camera mr-1.5"></i> Kembali ke Kamera
+        </a>
+    </div>
+    {% endif %}
+
+</body>
+</html>
